@@ -1,0 +1,5 @@
+app:
+  jwt:
+    secret-base64: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+    expiration-seconds: 3600
+    issuer: "https://eventora.local"

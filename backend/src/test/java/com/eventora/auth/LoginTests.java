@@ -38,6 +38,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import org.springframework.test.context.ActiveProfiles;
+
 @SpringBootTest(properties = {
         "app.jwt.secret-base64=" + LoginTests.TEST_SECRET,
         "app.jwt.expiration-seconds=3600",
@@ -45,6 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Testcontainers
+@ActiveProfiles("test")
 class LoginTests {
 
     static final String TEST_SECRET =

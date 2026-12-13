@@ -1,7 +1,10 @@
 package com.eventora.auth;
 
+import com.eventora.auth.dto.LoginRequest;
+import com.eventora.auth.dto.LoginResponse;
 import com.eventora.auth.dto.RegisterRequest;
 import com.eventora.auth.dto.RegisterResponse;
+import com.eventora.security.JwtService;
 import com.eventora.user.Role;
 import com.eventora.user.UserAccount;
 import com.eventora.user.UserRepository;
@@ -22,21 +25,30 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    private final String dummyPasswordHash;
 
     public AuthService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+
+        this.dummyPasswordHash = passwordEncoder.encode(
+                "dummy-password-for-timing-protection"
+        );
     }
+
+    // User registration
 
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
 
-        String email = request.email()
-                .trim()
-                .toLowerCase(Locale.ROOT);
+        String email = normalizeEmail(request.email());
 
         if (userRepository.existsByEmail(email)) {
             throw duplicateEmailException();
@@ -58,7 +70,9 @@ public class AuthService {
         UserAccount savedUser;
 
         try {
+
             savedUser = userRepository.saveAndFlush(user);
+
         } catch (DataIntegrityViolationException exception) {
 
             if (isDuplicateEmailViolation(exception)) {
@@ -68,11 +82,60 @@ public class AuthService {
             throw exception;
         }
 
+        return toUserResponse(savedUser);
+    }
+
+    // User authentication
+
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+
+        validatePasswordLength(request.password());
+
+        String email = normalizeEmail(request.email());
+
+        UserAccount user = userRepository
+                .findByEmail(email)
+                .orElse(null);
+
+        String passwordHash = user == null
+                ? dummyPasswordHash
+                : user.getPasswordHash();
+
+        boolean passwordMatches = passwordEncoder.matches(
+                request.password(),
+                passwordHash
+        );
+
+        if (user == null || !passwordMatches) {
+            throw invalidCredentialsException();
+        }
+
+        String token = jwtService.generateToken(user);
+
+        return new LoginResponse(
+                token,
+                "Bearer",
+                jwtService.getExpirationSeconds(),
+                toUserResponse(user)
+        );
+    }
+
+    // Common helper methods
+
+    private String normalizeEmail(String email) {
+
+        return email.trim()
+                .toLowerCase(Locale.ROOT);
+    }
+
+    private RegisterResponse toUserResponse(UserAccount user) {
+
         return new RegisterResponse(
-                savedUser.getId(),
-                savedUser.getName(),
-                savedUser.getEmail(),
-                savedUser.getRole()
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole()
         );
     }
 
@@ -85,6 +148,14 @@ public class AuthService {
                     "Password cannot exceed 72 UTF-8 bytes"
             );
         }
+    }
+
+    private ResponseStatusException invalidCredentialsException() {
+
+        return new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid email or password"
+        );
     }
 
     private ResponseStatusException duplicateEmailException() {

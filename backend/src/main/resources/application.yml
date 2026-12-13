@@ -34,3 +34,9 @@ management:
   endpoint:
     health:
       show-details: never
+
+app:
+  jwt:
+    secret-base64: ${JWT_SECRET_BASE64}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+    issuer: ${JWT_ISSUER:https://eventora.local}

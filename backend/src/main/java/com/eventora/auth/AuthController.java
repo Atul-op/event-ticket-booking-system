@@ -1,5 +1,7 @@
 package com.eventora.auth;
 
+import com.eventora.auth.dto.LoginRequest;
+import com.eventora.auth.dto.LoginResponse;
 import com.eventora.auth.dto.RegisterRequest;
 import com.eventora.auth.dto.RegisterResponse;
 
@@ -30,5 +32,16 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(
+            @Valid @RequestBody LoginRequest request
+    ) {
+
+        LoginResponse response =
+                authService.login(request);
+
+        return ResponseEntity.ok(response);
     }
 }
