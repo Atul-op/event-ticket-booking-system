@@ -1,0 +1,40 @@
+# Operating system
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Java and Maven
+target/
+*.class
+*.log
+
+# Node and React
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Temporary files
+*.tmp
+*.swp
+
+# Local database files
+*.db
+*.sqlite
+
+# Git bundles
+*.bundle
