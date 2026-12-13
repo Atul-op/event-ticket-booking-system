@@ -196,7 +196,10 @@ Actual automated backend test reports are available in
 ![Login](docs/screenshots/login.png)
 
 ### Event Discovery
-![Explore](docs/screenshots/explore.png)
+
+![Event Discovery 1](docs/screenshots/explore1.png)
+
+![Event Discovery 2](docs/screenshots/explore2.png)
 
 ### Ticket Booking
 ![Booking](docs/screenshots/booking.png)
