@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.eventora.auth.LoginTests
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.171 s -- in com.eventora.auth.LoginTests
